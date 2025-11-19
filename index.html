@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pridel B2B - Accessories Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define the primary font and background for a clean look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc; /* Very light cool gray */
+        }
+
+        /* Custom styles for the brand colors */
+        .pridel-primary {
+            background-color: #1e3a8a; /* Dark Blue/Navy */
+        }
+        .pridel-primary-text {
+            color: #1e3a8a;
+        }
+        .pridel-accent-cta {
+            background-color: #f97316; /* Professional Orange */
+            transition: background-color 0.2s;
+        }
+        .pridel-accent-cta:hover {
+            background-color: #ea580c;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Application Container -->
+    <div id="app-container" class="min-h-screen flex flex-col">
+        <!-- Screens will be injected here -->
+    </div>
+
+    <!-- JavaScript for State Management and Rendering -->
+    <script>
+        // Global State Management
+        let currentScreen = 'login';
+        const APP_NAME = 'Pridel B2B';
+        const COMPANY_NAME = 'Pridel Accessories';
+        const USER_EMAIL = 'deep.ginoya@icloud.com';
+
+        // --- Utility Functions ---
+
+        /**
+         * Simple SVG Icons (using a subset of Lucide-like icons for professionalism)
+         * @param {string} iconName - The name of the icon to render.
+         * @param {string} classes - Tailwind classes for size and color.
+         */
+        const getIcon = (iconName, classes = 'w-5 h-5') => {
+            const icons = {
+                'logo': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${classes}"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
+                'home': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${classes}"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+                'catalog': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${classes}"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`,
+                'cart': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${classes}"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6"/></svg>`,
+                'user': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${classes}"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+                'mail': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${classes}"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.83 1.83 0 0 1-2.06 0L2 7"/></svg>`,
+                'check': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${classes}"><polyline points="20 6 9 17 4 12"/></svg>`,
+                'download': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${classes}"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`,
+            };
+            return icons[iconName] || '';
+        };
+
+        const goToScreen = (screenName) => {
+            currentScreen = screenName;
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // --- Screen Templates (HTML Strings) ---
+
+        /**
+         * 1. Splash Screen / Login Page
+         */
+        const renderLoginScreen = () => `
+            <div id="login-screen" class="flex-grow flex items-center justify-center bg-white">
+                <div class="max-w-md w-full bg-white p-8 md:p-10 rounded-xl shadow-2xl border border-gray-100">
+                    <div class="text-center mb-10">
+                        <div class="inline-block pridel-primary p-3 rounded-xl mb-4 text-white">
+                            ${getIcon('logo', 'w-10 h-10')}
+                        </div>
+                        <h1 class="text-4xl font-bold pridel-primary-text tracking-tight">${APP_NAME}</h1>
+                        <p class="text-sm text-gray-500 mt-1">by ${COMPANY_NAME}</p>
+                    </div>
+
+                    <form onsubmit="handleLogin(event)">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="username" class="block text-sm font-medium text-gray-700">Username / Partner ID</label>
+                                <input type="text" id="username" value="deep.ginoya" required class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                            </div>
+                            <div>
+                                <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                                <input type="password" id="password" value="" required class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full mt-8 flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-lg font-semibold text-white pridel-accent-cta hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
+                            Login to Portal
+                        </button>
+                    </form>
+
+                    <p class="mt-6 text-center text-sm text-gray-500">
+                        Need access? <a href="#" class="font-medium pridel-primary-text hover:text-blue-700" onclick="goToScreen('inquiry'); return false;">Request an account.</a>
+                    </p>
+                </div>
+            </div>
+        `;
+
+        /**
+         * Generic App Header
+         */
+        const renderHeader = (title) => `
+            <header class="pridel-primary text-white shadow-lg sticky top-0 z-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                    <div class="flex items-center space-x-3 cursor-pointer" onclick="goToScreen('dashboard')">
+                        <div class="p-1 rounded-full text-orange-400">
+                            ${getIcon('logo', 'w-7 h-7')}
+                        </div>
+                        <h2 class="text-2xl font-extrabold tracking-wider">${APP_NAME}</h2>
+                    </div>
+                    <nav class="hidden md:flex items-center space-x-6">
+                        <a href="#" onclick="goToScreen('dashboard')" class="flex items-center text-white/90 hover:text-white transition duration-150 font-medium">${getIcon('home', 'w-5 h-5 mr-2')} Dashboard</a>
+                        <a href="#" onclick="goToScreen('listing')" class="flex items-center text-white/90 hover:text-white transition duration-150 font-medium">${getIcon('catalog', 'w-5 h-5 mr-2')} Catalog</a>
+                        <a href="#" onclick="goToScreen('checkout')" class="flex items-center text-white/90 hover:text-white transition duration-150 font-medium">${getIcon('cart', 'w-5 h-5 mr-2')} My Orders</a>
+                        <button onclick="goToScreen('inquiry')" class="flex items-center pridel-accent-cta px-3 py-2 rounded-lg text-white font-semibold text-sm shadow-md">
+                            ${getIcon('mail', 'w-4 h-4 mr-2')} Support Inquiry
+                        </button>
+                        <a href="#" class="text-white/90 hover:text-white transition duration-150">
+                             ${getIcon('user', 'w-6 h-6')}
+                        </a>
+                    </nav>
+                </div>
+            </header>
+            <main class="flex-grow max-w-7xl mx-auto w-full p-4 sm:px-6 lg:px-8">
+                <h1 class="text-3xl font-extrabold pridel-primary-text mb-6 mt-4 border-b pb-2">${title}</h1>
+        `;
+
+        const renderFooter = () => `
+            </main>
+            <footer class="mt-12 bg-gray-800 text-white/70 text-center py-6 text-sm">
+                &copy; ${new Date().getFullYear()} ${COMPANY_NAME}. All Rights Reserved. | B2B Portal v2.1
+            </footer>
+        `;
+
+        /**
+         * 2. Home / Dashboard Screen
+         */
+        const renderDashboardScreen = () => `
+            ${renderHeader('Dashboard Overview')}
+            <div class="space-y-8">
+                <!-- Welcome Banner -->
+                <div class="bg-gradient-to-r from-blue-700 to-blue-500 text-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-3xl font-bold">Welcome, Jessica Chen!</h2>
+                    <p class="mt-1 text-blue-100">Your trusted portal for high-quality ${COMPANY_NAME} accessories.</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    ${renderQuickLink('New Arrivals', 'Explore the latest collection', 'listing')}
+                    ${renderQuickLink('Promotions', 'Limited-time B2B offers', 'listing')}
+                    ${renderQuickLink('My Orders', 'Track and manage shipments', 'checkout')}
+                    ${renderQuickLink('Product Catalog', 'Browse all categories', 'listing')}
+                </div>
+
+                <!-- Featured Banners -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    ${renderCategoryBanner('Premium Floor Drains', 'Engineered for superior performance and modern design.', 'pridel-primary', 'linear_drain.png')}
+                    ${renderCategoryBanner('Stylish Towel Racks', 'Matte Black & Brushed Nickel finishes. Perfect for modern hospitality.', 'pridel-accent-cta', 'towel_rack.png')}
+                </div>
+
+                <!-- Recent Activity -->
+                <section class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                    <h3 class="text-xl font-semibold pridel-primary-text mb-4">Recent Quotes & Activity</h3>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex justify-between items-center border-b pb-3">
+                            <span class="font-medium">Quote #10034 - Towel Racks (Matte Black)</span>
+                            <span class="text-sm text-green-600 font-semibold">Approved ($4,120.00)</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b pb-3">
+                            <span class="font-medium">Order #B2B-4512 - In-Transit</span>
+                            <span class="text-sm text-blue-600">Shipment (Expected: 11/25)</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="font-medium">Inquiry #129 - Pending Review</span>
+                            <span class="text-sm text-yellow-600">Awaiting Response</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+            ${renderFooter()}
+        `;
+
+        const renderQuickLink = (title, description, targetScreen) => `
+            <div class="bg-white p-5 rounded-xl shadow-md border border-gray-200 hover:shadow-lg transition duration-300 cursor-pointer" onclick="goToScreen('${targetScreen}')">
+                <h4 class="text-xl font-bold pridel-primary-text">${title}</h4>
+                <p class="text-sm text-gray-500 mt-1">${description}</p>
+            </div>
+        `;
+
+        const renderCategoryBanner = (title, description, bgColor, imageUrl) => {
+            // Placeholder image URLs for professional look (use different dimensions)
+            const placeholder = imageUrl.includes('drain')
+                ? 'https://placehold.co/600x300/1e3a8a/ffffff?text=Premium+Floor+Drains'
+                : 'https://placehold.co/600x300/f97316/ffffff?text=Stylish+Towel+Racks';
+
+            return `
+                <div class="relative rounded-xl overflow-hidden shadow-xl group cursor-pointer" onclick="goToScreen('listing')">
+                    <img src="${placeholder}" onerror="this.src='${placeholder}';" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105" alt="${title} Banner">
+                    <div class="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition duration-300"></div>
+                    <div class="absolute bottom-0 left-0 p-6 text-white">
+                        <h3 class="text-2xl font-bold">${title}</h3>
+                        <p class="mt-1 text-sm">${description}</p>
+                    </div>
+                </div>
+            `;
+        };
+
+        /**
+         * 3. Product Listing Screen
+         */
+        const renderProductListingScreen = () => `
+            ${renderHeader('Product Catalog: Premium Floor Drains')}
+            <div class="lg:flex lg:space-x-8">
+                <!-- Filters Sidebar -->
+                <div class="lg:w-1/4 mb-6 lg:mb-0 bg-white p-6 rounded-xl shadow-md border border-gray-100 h-fit sticky top-24">
+                    <h3 class="text-xl font-semibold pridel-primary-text mb-4">Filter Products</h3>
+                    <div class="space-y-6">
+                        ${renderFilterGroup('Material', ['Stainless Steel 304', 'Brass', 'Polypropylene'])}
+                        ${renderFilterGroup('Size', ['12"', '24"', '36"', 'Square 4"'])}
+                        ${renderFilterGroup('Finish', ['Brushed', 'Polished Chrome', 'Matte Black', 'Tile Insert'])}
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="lg:w-3/4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${renderProductCard('Pridel Sleek Linear Drain', 'SKU: PRLD-12SS', '12" Stainless Linear Drain', 1, 'detail')}
+                        ${renderProductCard('Pridel Square Insert Drain', 'SKU: PRSQ-T4MB', '4" Tile Insert, Matte Black', 2, 'detail')}
+                        ${renderProductCard('Pridel Standard Floor Drain', 'SKU: PRST-6PC', '6" Standard, Polished Chrome', 3, 'detail')}
+                        ${renderProductCard('Pridel Narrow Line Drain', 'SKU: PRNL-36SS', '36" Narrow Profile, Stainless', 4, 'detail')}
+                        ${renderProductCard('Pridel Push-Down Drain', 'SKU: PRPD-4BR', '4" Push-Down, Brass Finish', 5, 'detail')}
+                        ${renderProductCard('Pridel Invisible Drain', 'SKU: PRIV-24SS', '24" Invisible/Custom Cover', 6, 'detail')}
+                    </div>
+                </div>
+            </div>
+            ${renderFooter()}
+        `;
+
+        const renderFilterGroup = (title, options) => `
+            <div>
+                <h4 class="font-bold text-gray-700 mb-2">${title}</h4>
+                <div class="space-y-1">
+                    ${options.map(option => `
+                        <label class="flex items-center text-sm text-gray-600">
+                            <input type="checkbox" class="rounded text-blue-600 border-gray-300 focus:ring-blue-500 mr-2">
+                            ${option}
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+
+        const renderProductCard = (name, sku, description, index, targetScreen) => {
+            const placeholder = `https://placehold.co/400x400/1e3a8a/ffffff?text=Drain+${index}`;
+            return `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col transition duration-300 hover:shadow-xl border border-gray-100">
+                    <img src="${placeholder}" onerror="this.src='${placeholder}';" alt="${name}" class="h-48 w-full object-cover">
+                    <div class="p-4 flex-grow">
+                        <h3 class="font-semibold text-lg pridel-primary-text">${name}</h3>
+                        <p class="text-sm text-gray-500">${sku}</p>
+                        <p class="text-xs text-gray-400 mt-1">${description}</p>
+                    </div>
+                    <div class="p-4 border-t border-gray-100">
+                        <div class="flex justify-between items-baseline mb-3">
+                            <span class="text-2xl font-extrabold text-green-600">$45.00</span>
+                            <span class="text-sm text-gray-500">/ unit (Tier 3)</span>
+                        </div>
+                        <button class="w-full flex items-center justify-center py-2 px-4 rounded-lg text-white font-medium pridel-accent-cta shadow-md transition duration-150" onclick="goToScreen('${targetScreen}')">
+                            View Details / Get Quote
+                        </button>
+                    </div>
+                </div>
+            `;
+        };
+
+        /**
+         * 4. Product Detail Page
+         */
+        const renderProductDetailScreen = () => `
+            ${renderHeader('Product Detail: Elegant Double Towel Rack')}
+            <div class="lg:flex lg:space-x-8 bg-white p-6 rounded-xl shadow-xl border border-gray-100">
+                <div class="lg:w-1/2 mb-6 lg:mb-0">
+                    <img src="https://placehold.co/700x500/0f172a/ffffff?text=Matte+Black+Double+Towel+Rack" class="w-full h-auto rounded-xl shadow-lg border border-gray-200" alt="Pridel Accessories Towel Rack">
+                    
+                    <section class="mt-8">
+                        <h3 class="text-2xl font-bold pridel-primary-text mb-3">Specifications</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm text-gray-700">
+                            <div><strong class="font-medium">SKU:</strong> PRTR-DB24MB</div>
+                            <div><strong class="font-medium">Material:</strong> Zinc Alloy / Stainless 304</div>
+                            <div><strong class="font-medium">Finish:</strong> Matte Black (PVD Coating)</div>
+                            <div><strong class="font-medium">Length:</strong> 24 inches</div>
+                            <div><strong class="font-medium">Load Capacity:</strong> 25 kg</div>
+                            <div><strong class="font-medium">Installation:</strong> Wall Mount (Hardware Incl.)</div>
+                        </div>
+
+                        <h4 class="text-xl font-bold pridel-primary-text mt-6 mb-3">Available Variants</h4>
+                        <div class="flex space-x-3">
+                            <span class="p-2 border-2 border-green-500 rounded-full cursor-pointer bg-black/80 w-6 h-6 block transition shadow-md" title="Matte Black"></span>
+                            <span class="p-2 border-2 border-gray-300 rounded-full cursor-pointer bg-gray-400 w-6 h-6 block transition hover:border-gray-500" title="Brushed Nickel"></span>
+                            <span class="p-2 border-2 border-gray-300 rounded-full cursor-pointer bg-yellow-100/90 w-6 h-6 block transition hover:border-gray-500" title="Polished Gold"></span>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="lg:w-1/2 space-y-8">
+                    <h2 class="text-3xl font-extrabold pridel-primary-text">Elegant Double Towel Rack - 24"</h2>
+                    <p class="text-gray-600">A premium, corrosion-resistant double bar towel rack featuring a modern minimalist design. Ideal for high-end hotel and residential projects. Lifetime B2B warranty.</p>
+
+                    <section class="p-6 border border-blue-100 rounded-xl bg-blue-50">
+                        <h3 class="text-xl font-bold pridel-primary-text mb-4">Ordering & Pricing</h3>
+                        <div class="flex items-center space-x-6 mb-4">
+                            <div class="flex flex-col">
+                                <span class="text-sm text-gray-500">Your Tier 2 Price</span>
+                                <span class="text-3xl font-extrabold text-red-600">$29.50</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-sm text-gray-500">Minimum Order Qty</span>
+                                <span class="text-2xl font-bold text-gray-700">200 units</span>
+                            </div>
+                        </div>
+
+                        <div class="flex space-x-3 items-center">
+                            <input type="number" value="200" min="200" step="10" class="w-28 px-3 py-2 border border-gray-300 rounded-lg text-lg text-center" onchange="document.getElementById('total-price-calc').innerText = (this.value * 29.50).toFixed(2)">
+                            <button class="flex-grow flex items-center justify-center py-3 px-4 rounded-lg shadow-md text-white font-semibold pridel-accent-cta transition" onclick="goToScreen('checkout')">
+                                ${getIcon('cart', 'w-5 h-5 mr-2')} Add 200 Units to Cart
+                            </button>
+                        </div>
+                        <p class="text-sm text-right mt-2 text-gray-600">Estimated Subtotal: $<span id="total-price-calc" class="font-bold">5900.00</span></p>
+                        <button class="w-full mt-3 py-2 border border-blue-500 text-blue-500 rounded-lg font-medium hover:bg-blue-50 transition">
+                            Add to Quote Request
+                        </button>
+                    </section>
+                    
+                    <section class="p-6 bg-white rounded-xl shadow-md border border-gray-100">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Partner Marketing Tools</h3>
+                        <div class="space-y-3">
+                            <button class="w-full flex items-center py-3 px-4 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 transition shadow-sm">
+                                ${getIcon('download', 'w-5 h-5 mr-3 text-blue-600')} Download High-Res Images (Branded)
+                            </button>
+                            <button class="w-full flex items-center py-3 px-4 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 transition shadow-sm">
+                                ${getIcon('download', 'w-5 h-5 mr-3 text-blue-600')} Generate Custom Marketing Flyer (PDF)
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            ${renderFooter()}
+        `;
+
+        /**
+         * 5. Checkout / Confirmation Screen
+         */
+        const renderCheckoutScreen = () => `
+            ${renderHeader('Order Confirmation')}
+            <div class="bg-white p-8 rounded-xl shadow-2xl border border-green-200 max-w-2xl mx-auto text-center">
+                <div class="text-green-600 pridel-primary-text p-4 rounded-full inline-block bg-green-50/70">
+                    ${getIcon('check', 'w-16 h-16')}
+                </div>
+                <h2 class="text-4xl font-extrabold pridel-primary-text mt-4">Order Placed Successfully!</h2>
+                <p class="text-lg text-gray-600 mt-2">Your order (#B2B-4513) has been confirmed and is being processed by the ${COMPANY_NAME} fulfillment team.</p>
+
+                <div class="mt-8 text-left border-t border-b py-4 space-y-3">
+                    <div class="flex justify-between font-medium text-gray-700">
+                        <span>Items Subtotal:</span>
+                        <span>$5,900.00</span>
+                    </div>
+                    <div class="flex justify-between text-gray-700">
+                        <span>Shipping (Priority B2B):</span>
+                        <span>$150.00</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-xl pridel-primary-text pt-2 border-t mt-3">
+                        <span>Total Order Value:</span>
+                        <span class="text-green-600">$6,050.00</span>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <div class="flex items-center justify-center text-blue-700 font-medium">
+                        ${getIcon('mail', 'w-6 h-6 mr-3')}
+                        <span class="text-sm sm:text-base">Order confirmation and details sent to <strong class="font-bold">${USER_EMAIL}</strong> for ${COMPANY_NAME}.</span>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex justify-center space-x-4">
+                    <button class="py-3 px-6 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition" onclick="goToScreen('dashboard')">
+                        Back to Dashboard
+                    </button>
+                    <button class="py-3 px-6 pridel-accent-cta text-white rounded-lg font-medium shadow-lg hover:shadow-xl transition">
+                        Download Proforma Invoice
+                    </button>
+                </div>
+            </div>
+            ${renderFooter()}
+        `;
+
+        /**
+         * 6. Inquiry / Request Feature
+         */
+        const renderInquiryScreen = () => `
+            ${renderHeader('Send an Inquiry / Support Request')}
+            <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-2xl border border-gray-100">
+                <p class="text-gray-600 mb-6">Use this form to contact the ${COMPANY_NAME} B2B support team directly. We aim to respond within 24 hours.</p>
+
+                <form onsubmit="handleInquiry(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="inquiry-subject" class="block text-sm font-medium text-gray-700">Subject</label>
+                            <input type="text" id="inquiry-subject" required class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition">
+                        </div>
+                        <div>
+                            <label for="inquiry-message" class="block text-sm font-medium text-gray-700">Message Details</label>
+                            <textarea id="inquiry-message" rows="6" required class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition"></textarea>
+                        </div>
+                        <div>
+                            <label for="inquiry-file" class="block text-sm font-medium text-gray-700">Attach File (Optional)</label>
+                            <input type="file" id="inquiry-file" class="mt-1 block w-full file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="send-inquiry-btn" class="w-full mt-8 flex justify-center py-3 px-4 rounded-lg shadow-lg text-lg font-semibold text-white pridel-primary hover:bg-blue-800 transition">
+                        ${getIcon('mail', 'w-5 h-5 mr-3 text-white')} Send Inquiry
+                    </button>
+                </form>
+
+                <div id="inquiry-success-message" class="hidden mt-6 p-4 bg-green-50 rounded-lg border border-green-200 text-green-700">
+                    <div class="flex items-center">
+                        ${getIcon('check', 'w-5 h-5 mr-3')}
+                        <span class="text-sm sm:text-base">
+                            Your request has been sent to the ${COMPANY_NAME} support team at <strong class="font-bold">${USER_EMAIL}</strong>. We will contact you shortly.
+                        </span>
+                    </div>
+                </div>
+            </div>
+            ${renderFooter()}
+        `;
+
+        // --- Event Handlers ---
+
+        const handleLogin = (event) => {
+            event.preventDefault();
+            // In a real app, this would perform authentication.
+            goToScreen('dashboard');
+        };
+
+        const handleInquiry = (event) => {
+            event.preventDefault();
+            const successBox = document.getElementById('inquiry-success-message');
+            const form = event.target;
+            const btn = document.getElementById('send-inquiry-btn');
+
+            // Simulate sending delay
+            btn.innerHTML = 'Sending...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                // Show success message
+                successBox.classList.remove('hidden');
+                
+                // Reset form and button state
+                form.reset();
+                btn.innerHTML = `${getIcon('mail', 'w-5 h-5 mr-3 text-white')} Send Inquiry`;
+                btn.disabled = false;
+
+                // Optionally, hide message after a few seconds
+                setTimeout(() => {
+                    successBox.classList.add('hidden');
+                }, 5000);
+
+            }, 1000);
+        };
+
+        // --- Main Renderer ---
+
+        const renderApp = () => {
+            const appContainer = document.getElementById('app-container');
+            let content = '';
+
+            switch (currentScreen) {
+                case 'login':
+                    content = renderLoginScreen();
+                    break;
+                case 'dashboard':
+                    content = renderDashboardScreen();
+                    break;
+                case 'listing':
+                    content = renderProductListingScreen();
+                    break;
+                case 'detail':
+                    content = renderProductDetailScreen();
+                    break;
+                case 'checkout':
+                    content = renderCheckoutScreen();
+                    break;
+                case 'inquiry':
+                    content = renderInquiryScreen();
+                    break;
+                default:
+                    content = renderLoginScreen();
+            }
+
+            appContainer.innerHTML = content;
+        };
+
+        // Initial rendering of the application
+        window.onload = renderApp;
+    </script>
+
+</body>
+</html>
